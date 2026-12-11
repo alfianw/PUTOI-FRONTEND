@@ -1,5 +1,6 @@
 import { Mail, Phone, MapPin, Globe, Instagram, ArrowUpRight } from "lucide-react";
 import logo from "../assets/logo-putoi-footer.png";
+import { VisitorStats } from "./site/VisitorStats";
 
 const nav = [
   { label: "Beranda", href: "#/" },
@@ -93,6 +94,8 @@ export function Footer() {
             </ul>
           </div>
         </div>
+
+        <VisitorStats />
 
         <div className="mt-12 border-t border-gray-800 pt-8 text-sm text-gray-500">
           © {new Date().getFullYear()} PUTOI-TIK, Politeknik Negeri Jakarta. Hak cipta dilindungi.

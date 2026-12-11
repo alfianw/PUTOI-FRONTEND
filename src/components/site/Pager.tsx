@@ -19,13 +19,13 @@ export function Pager({
     <nav className="mt-10 flex items-center justify-center gap-3" aria-label="Paginasi">
       <button type="button" className={btn} disabled={disabled || page <= 1} onClick={() => onChange(page - 1)}>
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Sebelumnya</span>
+        <span className="hidden text-sm sm:inline">Sebelumnya</span>
       </button>
       <span className="min-w-28 text-center text-sm text-gray-600" aria-live="polite">
         Halaman <span className="font-semibold text-gray-900">{page}</span> dari {totalPages}
       </span>
       <button type="button" className={btn} disabled={disabled || page >= totalPages} onClick={() => onChange(page + 1)}>
-        <span className="hidden sm:inline">Selanjutnya</span>
+        <span className="hidden text-sm sm:inline">Selanjutnya</span>
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </nav>
