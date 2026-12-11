@@ -86,7 +86,7 @@ export function NewsSection() {
           {loading ? (
             <>
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Card key={i} className="overflow-hidden animate-pulse">
+                <Card key={i} className="overflow-hidden gap-0 animate-pulse">
                   <div className="aspect-video bg-gray-200" />
                   <div className="p-6 space-y-4">
                     <div className="h-4 bg-gray-300 rounded"></div>
@@ -104,7 +104,7 @@ export function NewsSection() {
             news.map((item) => (
               <Card
                 key={item.id}
-                className="overflow-hidden hover:shadow-xl transition-shadow duration-300 group cursor-pointer flex flex-col"
+                className="overflow-hidden gap-0 hover:shadow-xl transition-shadow duration-300 group cursor-pointer flex flex-col"
                 onClick={() => navigate(`/news/${slugify(item.title)}`)}
               >
                 <div className="aspect-video bg-gray-100 overflow-hidden">

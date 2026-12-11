@@ -3722,3 +3722,30 @@ html {
         transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0) scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1)) rotate(var(--tw-exit-rotate, 0));
     }
 }
+/* globals.css adalah output Tailwind yang sudah dikompilasi: utilitas baru untuk UI berita didefinisikan manual di sini */
+.aspect-video { aspect-ratio: 16 / 9; }
+.gap-0 { gap: 0; }
+.justify-end { justify-content: flex-end; }
+.top-2 { top: 0.5rem; }
+.bottom-2 { bottom: 0.5rem; }
+.w-9 { width: 2.25rem; }
+.mt-auto { margin-top: auto; }
+.py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.max-w-none { max-width: none; }
+.max-w-\[280px\] { max-width: 280px; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.border-dashed { border-style: dashed; }
+.border-gray-300 { border-color: #d1d5db; }
+.bg-gray-200 { background-color: #e5e7eb; }
+.bg-white\/90 { background-color: rgb(255 255 255 / 0.9); }
+.bg-blue-900\/90 { background-color: rgb(28 57 142 / 0.9); }
+.bg-amber-500\/90 { background-color: rgb(245 158 11 / 0.9); }
+.hover\:\!text-white:hover { color: #fff !important; }
+.hover\:border-blue-600:hover { border-color: #2563eb; }
+.hover\:text-blue-700:hover { color: #1d4ed8; }
+.focus-visible\:ring-2:focus-visible { box-shadow: 0 0 0 2px #2563eb; }
+@media (min-width: 40rem) {
+    .sm\:w-80 { width: 20rem; }
+    .sm\:max-w-2xl { max-width: 42rem; }
+}
