@@ -29,11 +29,11 @@ export function ContactSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-900 px-4 py-2 rounded-full mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-blue-900 ring-1 ring-blue-100 mb-4">
             <MapPin className="w-4 h-4" />
             <span className="text-sm">Hubungi Kami</span>
           </div>
-          <h2 className="text-4xl mb-4 text-blue-900">Kontak Kami</h2>
+          <h2 className="text-3xl sm:text-4xl mb-4 text-blue-900">Kontak Kami</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Hubungi kami untuk informasi lebih lanjut tentang layanan dan produk PUTOI
           </p>

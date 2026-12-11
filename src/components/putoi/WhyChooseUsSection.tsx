@@ -18,13 +18,13 @@ export function WhyChooseUsSection() {
       icon: Award,
       title: "Quality Assurance & Standardization",
       desc: "Sistem operasional mengacu pada standar:\nPermenkes No. 492/2010 (Kualitas Air Minum)\nISO 9001:2015 (Manajemen Mutu)\nSNI 01-3553-2015 (Air Minum Dalam Kemasan)",
-      gradient: "from-blue-700 to-blue-500"
+      gradient: "from-blue-700 to-blue-600"
     },
     {
       icon: Leaf,
       title: "Sustainable and Smart Water System",
       desc: "PUTOI-TIK mengintegrasikan teknologi sensor, data logger, dan sistem monitoring real-time, menjadikannya model Smart Water Plant untuk edukasi dan riset lingkungan berkelanjutan.",
-      gradient: "from-blue-600 to-blue-400"
+      gradient: "from-blue-900 to-blue-700"
     }
   ];
 
@@ -39,11 +39,11 @@ export function WhyChooseUsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-blue-900 text-white px-4 py-2 rounded-full mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-blue-900 ring-1 ring-blue-100 mb-4">
             <CheckCircle2 className="w-4 h-4" />
             <span className="text-sm">Keunggulan</span>
           </div>
-          <h2 className="text-4xl mb-4 text-blue-900">Mengapa Memilih Kami?</h2>
+          <h2 className="text-3xl sm:text-4xl mb-4 text-blue-900">Mengapa Memilih Kami?</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Mengapa PUTOI-TIK menjadi pilihan terbaik untuk kebutuhan water treatment dan pelatihan industri
           </p>

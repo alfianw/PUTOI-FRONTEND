@@ -20,25 +20,25 @@ export function OrganizationSection() {
       icon: Cog,
       title: "Divisi Kalibrasi",
       desc: "Rizdam Firly Muzakki, S.Pd., M.T.",
-      color: "from-blue-700 to-blue-500"
+      color: "from-blue-700 to-blue-600"
     },
     {
       icon: FlaskConical,
       title: "Divisi Jasa Penyewaan",
       desc: "Dezetty Monika, S.T., M.T.",
-      color: "from-blue-600 to-blue-400"
+      color: "from-blue-900 to-blue-700"
     },
     {
       icon: Wrench,
       title: "Divisi Produksi",
       desc: "Toto Supriyanto, S.T., M.T.",
-      color: "from-blue-500 to-blue-300"
+      color: "from-blue-800 to-blue-600"
     },
     {
       icon: Cog,
       title: "Divisi Operasi dan Pemeliharaan",
       desc: "Shita Herfiah, S.Pd., M.T.",
-      color: "from-blue-400 to-blue-200"
+      color: "from-blue-700 to-blue-600"
     }
   ];
 
@@ -47,11 +47,11 @@ export function OrganizationSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-900 px-4 py-2 rounded-full mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-blue-900 ring-1 ring-blue-100 mb-4">
             <Users className="w-4 h-4" />
             <span className="text-sm">Organisasi</span>
           </div>
-          <h2 className="text-4xl mb-4 text-blue-900">Struktur & Kepemimpinan</h2>
+          <h2 className="text-3xl sm:text-4xl mb-4 text-blue-900">Struktur & Kepemimpinan</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             PUTOI-TIK berada di bawah pengelolaan Jurusan Teknik Elektro, Politeknik Negeri Jakarta
           </p>
