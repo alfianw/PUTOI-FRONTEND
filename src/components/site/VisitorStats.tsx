@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
+import "flag-icons/css/flag-icons.min.css";
 
 interface CountryStat {
   countryCode: string;
@@ -44,14 +45,10 @@ export function VisitorStats() {
           <li key={s?.countryCode ?? i} className="flex items-center gap-3 border-b border-gray-800 py-3 text-sm">
             {s ? (
               <>
-                <img
-                  src={`https://flagcdn.com/w40/${s.countryCode.toLowerCase()}.png`}
-                  srcSet={`https://flagcdn.com/w80/${s.countryCode.toLowerCase()}.png 2x`}
-                  alt=""
-                  width={24}
-                  height={16}
-                  loading="lazy"
-                  className="h-4 w-6 shrink-0 rounded-sm object-cover ring-1 ring-white/10"
+                <span
+                  className={`fi fi-${s.countryCode.toLowerCase()} shrink-0 rounded-sm ring-1 ring-white/10`}
+                  style={{ width: 24, height: 18, backgroundSize: "cover" }}
+                  aria-hidden="true"
                 />
                 <span className="truncate text-gray-300">{s.countryName}</span>
                 <span className="ml-auto font-semibold tabular-nums text-white">{s.total.toLocaleString("en-US")}</span>
