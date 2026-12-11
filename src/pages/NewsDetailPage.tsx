@@ -129,7 +129,7 @@ export default function NewsDetailPage() {
                 <span className="px-2">/</span>
               </li>
               <li>
-                <a href="#news" className="hover:text-blue-900">Berita</a>
+                <a href="/#news" className="hover:text-blue-900">Berita</a>
                 <span className="px-2">/</span>
               </li>
               <li className="text-blue-900 font-medium line-clamp-1 max-w-[180px] truncate" title={data.title}>{data.title}</li>
@@ -139,7 +139,7 @@ export default function NewsDetailPage() {
             {/* Image carousel above title */}
             {data.images && data.images.length > 0 && (
               <div className="max-w-2xl mx-auto mb-6">
-                <div className="w-full h-64 bg-gray-100 rounded overflow-hidden relative">
+                <div className="w-full aspect-video bg-gray-100 rounded-lg overflow-hidden relative">
                   <img
                     src={encodeURI(`${API_BASE}${data.images[imageIndex].imagePath}`)}
                     alt={data.title}
@@ -178,9 +178,9 @@ export default function NewsDetailPage() {
                       <button
                         key={idx}
                         onClick={() => setImageIndex(idx)}
-                        className={`w-16 h-12 overflow-hidden rounded border ${idx === imageIndex ? 'ring-2 ring-blue-600' : ''}`}
+                        className={`w-16 h-12 overflow-hidden rounded border cursor-pointer ${idx === imageIndex ? 'ring-2 ring-blue-600' : 'opacity-70 hover:opacity-100'}`}
                         aria-label={`show image ${idx + 1}`}>
-                        <img src={encodeURI(`${API_BASE}${im.imagePath}`)} alt={im.imageName || ''} className="w-full h-full object-cover" />
+                        <img src={encodeURI(`${API_BASE}${im.imagePath}`)} alt="" loading="lazy" className="w-full h-full object-cover" />
                       </button>
                     ))}
                   </div>
@@ -196,7 +196,7 @@ export default function NewsDetailPage() {
               <span>{data.author}</span>
             </div>
           </div>
-          <div className="prose prose-lg text-gray-800 mb-8" dangerouslySetInnerHTML={{ __html: data.description }} />
+          <div className="prose prose-lg max-w-none break-words text-gray-800 mb-8" dangerouslySetInnerHTML={{ __html: data.description }} />
           {data.fileDescription && (
             <div className="bg-blue-50 p-4 rounded mb-4 text-gray-700">
               <strong>File:</strong> {data.fileDescription}

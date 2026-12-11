@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../utils/auth-context';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 import { Button } from '../components/ui/button';
@@ -40,6 +40,7 @@ import BulletList from "@tiptap/extension-bullet-list";
 import OrderedList from "@tiptap/extension-ordered-list";
 import ListItem from "@tiptap/extension-list-item";
 import DeleteConfirmModal from '../components/ui/DeleteConfirmModal';
+import { NewsImagePicker } from '../components/NewsImagePicker';
 
 
 export default function SuperAdminDashboard() {
@@ -78,6 +79,7 @@ export default function SuperAdminDashboard() {
         author: string;
         createdAt: string;
         updateAt: string;
+        thumbnail?: string;
     }
     const [newsList, setNewsList] = useState<NewsItem[]>([]);
     const [news, setNews] = useState([]);
@@ -115,7 +117,6 @@ export default function SuperAdminDashboard() {
     //     updateAt: "",
     //     images: [],
     // });
-    const fileInputRef = useRef<HTMLInputElement>(null);
     // No client-side compression: keep original files
     interface ImageDetail {
         imageId?: number;  // null untuk gambar baru
@@ -137,6 +138,7 @@ export default function SuperAdminDashboard() {
         description: "",
         images: [],
     });
+    const [savingNews, setSavingNews] = useState(false);
 
     //jasa
     interface ProductItem {
@@ -455,56 +457,24 @@ export default function SuperAdminDashboard() {
         }
     };
 
-    // Fungsi hapus gambar
-    const removeImage = async (imageId?: number, index?: number) => {
-
-        // gambar baru (belum ke DB)
-        if (imageId == null) {
-            setNewsForm((prev) => ({
-                ...prev,
-                images: prev.images.filter((_, idx) => idx !== index),
-            }));
+    const updateNews = async () => {
+        if (!newsForm.title.trim()) {
+            showToast("error", "Judul wajib diisi");
             return;
         }
-
-        try {
-            await deleteImageApi(imageId);
-
-            setNewsForm((prev) => ({
-                ...prev,
-                images: prev.images.filter(
-                    (img) => img.imageId !== imageId
-                ),
-            }));
-
-            showToast("success", "Gambar berhasil dihapus");
-        } catch (err) {
-            console.error("delete image error:", err);
-            showToast("error", "Gagal menghapus gambar");
-        }
-    };
-
-    // Fungsi ubah gambar
-    const replaceImage = (imageId: number, file: File) => {
-        setNewsForm((prev) => ({
-            ...prev,
-            images: prev.images.map((img) =>
-                img.imageId === imageId ? { ...img, file, url: undefined } : img
-            ),
-        }));
-    };
-
-    const addNewImage = (file: File) => {
-        setNewsForm((prev) => ({
-            ...prev,
-            images: [...prev.images, { file }],
-        }));
-    };
-
-    const updateNews = async () => {
+        setSavingNews(true);
         try {
             const token = localStorage.getItem("accessToken");
             if (!token) return;
+
+            // Hapus gambar lama yang dibuang dari form (ditunda sampai Simpan)
+            const keptIds = new Set(newsForm.images.map((img) => img.imageId).filter(Boolean));
+            const removedIds = (detailNews as any)?.images
+                ?.map((img: any) => img.id)
+                .filter((id: number) => !keptIds.has(id)) ?? [];
+            for (const id of removedIds) {
+                await deleteImageApi(id);
+            }
 
             const formData = new FormData();
 
@@ -562,8 +532,9 @@ export default function SuperAdminDashboard() {
 
             if (data) {
                 if (data.code === "00") {
-                    setDetailNews(data.data);
                     setIsEditNews(false);
+                    // muat ulang agar gambar baru punya imageId (cegah upload ganda saat simpan lagi)
+                    await Promise.all([getDetailNews(newsForm.id), fetchNews()]);
                     showToast("success", "Berita berhasil diperbarui");
                 } else if (String(data.code) === "413" || data.status === 413) {
                     showToast("error", data.message || "Ukuran file terlalu besar. Silakan gunakan file yang lebih kecil.");
@@ -581,8 +552,10 @@ export default function SuperAdminDashboard() {
             if (err instanceof TypeError || err?.name === 'TypeError') {
                 showToast("error", "Unggahan gagal — ukuran file melebihi batas.");
             } else {
-                showToast("error", "Terjadi kesalahan server!");
+                showToast("error", err?.message || "Terjadi kesalahan server!");
             }
+        } finally {
+            setSavingNews(false);
         }
     };
 
@@ -641,6 +614,11 @@ export default function SuperAdminDashboard() {
     };
 
     const createNews = async () => {
+        if (!addNewsData.title.trim() || !editor?.getText().trim()) {
+            showToast("error", "Judul dan deskripsi wajib diisi");
+            return;
+        }
+        setSavingNews(true);
         try {
             const token = localStorage.getItem("accessToken");
             if (!token) return;
@@ -711,6 +689,8 @@ export default function SuperAdminDashboard() {
             } else {
                 showToast("error", "Terjadi kesalahan server!");
             }
+        } finally {
+            setSavingNews(false);
         }
     };
 
@@ -778,7 +758,6 @@ export default function SuperAdminDashboard() {
     }, [editorDetail]);
 
 
-    if (!editorDetail && isEditNews) return <p>Loading editor...</p>;
 
     //jasa state
     const fetchProducts = async () => {
@@ -2584,8 +2563,8 @@ export default function SuperAdminDashboard() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
+                                        <TableHead className="w-20">Sampul</TableHead>
                                         <TableHead>Judul</TableHead>
-                                        {/* <TableHead>Deskripsi</TableHead> */}
                                         <TableHead>Penulis</TableHead>
                                         <TableHead>Dibuat</TableHead>
                                         <TableHead>Diperbarui</TableHead>
@@ -2596,13 +2575,14 @@ export default function SuperAdminDashboard() {
                                 <TableBody>
                                     {newsList.map((n) => (
                                         <TableRow key={n.id}>
-                                            <TableCell>{n.title}</TableCell>
-
-                                            {/* <TableCell
-                                                className=" max-w-[220px] whitespace-normal break-words line-clamp-2 overflow-hidden text-ellipsis"
-                                            >
-                                                {n.description.replace(/<[^>]+>/g, "")}
-                                            </TableCell> */}
+                                            <TableCell>
+                                                {n.thumbnail ? (
+                                                    <img src={encodeURI(`${API_BASE}${n.thumbnail}`)} alt="" loading="lazy" className="h-10 w-16 rounded object-cover" />
+                                                ) : (
+                                                    <div className="h-10 w-16 rounded bg-gray-100" />
+                                                )}
+                                            </TableCell>
+                                            <TableCell className="max-w-[280px] truncate" title={n.title}>{n.title}</TableCell>
 
                                             <TableCell>{n.author}</TableCell>
                                             <TableCell>{new Date(n.createdAt).toLocaleString()}</TableCell>
@@ -2612,6 +2592,7 @@ export default function SuperAdminDashboard() {
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
+                                                    aria-label="Lihat / edit berita"
                                                     onClick={() => getDetailNews(n.id)}
                                                 >
                                                     <Eye className="w-4 h-4" />
@@ -2620,6 +2601,8 @@ export default function SuperAdminDashboard() {
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
+                                                    aria-label="Hapus berita"
+                                                    className="text-red-600 hover:text-red-700"
                                                     onClick={() =>
                                                         openDeleteModal("Apakah Anda yakin ingin menghapus berita ini?", async () => {
                                                             await deleteNews(n.id);
@@ -2632,6 +2615,13 @@ export default function SuperAdminDashboard() {
                                             </TableCell>
                                         </TableRow>
                                     ))}
+                                    {newsList.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={6} className="py-10 text-center text-gray-500">
+                                                Belum ada berita.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
                                 </TableBody>
                             </Table>
 
@@ -2678,7 +2668,7 @@ export default function SuperAdminDashboard() {
 
                     {/* Add News Modal */}
                     <Dialog open={showAddNewsModal} onOpenChange={setShowAddNewsModal}>
-                        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" style={{ maxHeight: "600px", overflowY: "auto" }}>
+                        <DialogContent className="w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto">
                             <DialogHeader>
                                 <DialogTitle>Tambah Berita</DialogTitle>
                             </DialogHeader>
@@ -2686,69 +2676,12 @@ export default function SuperAdminDashboard() {
                             <div className="space-y-3 text-sm">
 
                                 <div className="mb-4">
-                                    <label className="block mb-1">Upload Gambar</label>
-
-                                    {/* Tombol Upload */}
-                                    <Button
-                                        variant="default"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className='mb-2'
-                                    >
-                                        Pilih Gambar
-                                    </Button>
-
-                                    {/* Input file disembunyikan */}
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        ref={fileInputRef}
-                                        onChange={(e) => {
-                                            if (!e.target.files) return;
-                                            const file = e.target.files[0];
-                                            if (file) {
-                                                setAddNewsData((prev) => ({
-                                                    ...prev,
-                                                    images: [file],
-                                                }));
-                                            }
-                                            e.target.value = "";
-                                        }}
-                                        className="hidden"
+                                    <label className="block mb-1 font-medium">Gambar</label>
+                                    <NewsImagePicker
+                                        images={addNewsData.images.map((file) => ({ file }))}
+                                        onChange={(imgs) => setAddNewsData((prev) => ({ ...prev, images: imgs.map((i) => i.file!) }))}
+                                        onError={(m) => showToast("error", m)}
                                     />
-
-                                    {/* Preview Gambar */}
-                                    <div className="mt-3 horizontal-scroll">
-                                        <div className="flex gap-2">
-                                            {addNewsData.images.map((file, idx) => (
-                                                <div key={idx} className="flex-shrink-0 flex flex-col items-center border rounded overflow-hidden fixed-image-250">
-                                                    {/* Preview gambar */}
-                                                    <div className="image-wrapper w-full h-[250px] rounded">
-                                                        <img
-                                                            src={URL.createObjectURL(file)}
-                                                            alt={file.name}
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                    </div>
-
-                                                    {/* Tombol hapus di bawah gambar */}
-                                                    <Button
-                                                        variant="default"
-                                                        size="sm"
-                                                        className="mt-2"
-                                                        onClick={() =>
-                                                            setAddNewsData((prev) => ({
-                                                                ...prev,
-                                                                images: prev.images.filter((_, i) => i !== idx),
-                                                            }))
-                                                        }
-                                                    >
-                                                        Hapus
-                                                    </Button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
                                 </div>
 
                                 {/* Title */}
@@ -2817,8 +2750,8 @@ export default function SuperAdminDashboard() {
                                     <Button variant="outline" onClick={() => setShowAddNewsModal(false)}>
                                         Batal
                                     </Button>
-                                    <Button variant="default" onClick={createNews}>
-                                        Simpan
+                                    <Button variant="default" onClick={createNews} disabled={savingNews}>
+                                        {savingNews ? "Menyimpan..." : "Simpan"}
                                     </Button>
                                 </div>
 
@@ -2834,142 +2767,23 @@ export default function SuperAdminDashboard() {
                             if (!v) setIsEditNews(false);
                         }}
                     >
-                        <DialogContent
-                            className="max-w-lg max-h-[90vh] overflow-y-auto"
-                            style={{ maxHeight: "600px" }}
-                        >
+                        <DialogContent className="w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto">
                             <DialogHeader>
-                                <DialogTitle>Detail Berita</DialogTitle>
+                                <DialogTitle>{isEditNews ? "Edit Berita" : "Detail Berita"}</DialogTitle>
                             </DialogHeader>
 
                             {detailNews && (
-                                <div
-                                    className={`space-y-3 text-sm ${!isEditNews
-                                        ? "bg-gray-100 p-4 rounded"
-                                        : "bg-white p-4 rounded"
-                                        }`}
-                                >
+                                <div className="space-y-4 text-sm">
 
-                                    {isEditNews && (
-                                        <div className="flex justify-end">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() =>
-                                                    document.getElementById("add-image")?.click()
-                                                }
-                                            >
-                                                Tambah Gambar
-                                            </Button>
-
-                                            <input
-                                                type="file"
-                                                id="add-image"
-                                                accept="image/*"
-                                                className="hidden"
-                                                onChange={(e) => {
-                                                    if (!e.target.files?.length) return;
-
-                                                    const file = e.target.files[0];
-                                                    if (file) {
-                                                        setNewsForm((prev) => ({
-                                                            ...prev,
-                                                            images: [
-                                                                ...prev.images,
-                                                                {
-                                                                    file,
-                                                                    url: URL.createObjectURL(file),
-                                                                },
-                                                            ],
-                                                        }));
-                                                    }
-
-                                                    e.target.value = "";
-                                                }}
-                                            />
-                                        </div>
-                                    )}
-
-                                    {/* ================= GRID GAMBAR (UNIFORM SIZE + HORIZONTAL SCROLL) ================= */}
-                                    {newsForm.images.length > 0 && (
-                                        <div className="mt-3 horizontal-scroll">
-                                            <div className="flex gap-3">
-                                                {newsForm.images.map((img, idx) => (
-                                                    <div
-                                                        key={idx}
-                                                        className="flex-shrink-0 flex flex-col items-center border rounded p-2 fixed-image-250"
-                                                    >
-                                                        <div className="image-wrapper w-full h-[250px] rounded">
-                                                            <img
-                                                                src={
-                                                                    img.file
-                                                                        ? URL.createObjectURL(img.file)
-                                                                        : img.url || ""
-                                                                }
-                                                                alt="news"
-                                                                className="w-full h-full object-cover"
-                                                            />
-                                                        </div>
-
-                                                        {isEditNews && (
-                                                            <div className="flex flex-col gap-1 mt-2 w-full">
-                                                                {/* HAPUS */}
-                                                                <Button
-                                                                    size="sm"
-                                                                    onClick={() => removeImage(img.imageId ?? undefined, idx)}
-                                                                >
-                                                                    Hapus
-                                                                </Button>
-
-                                                                {/* UBAH GAMBAR (HANYA GAMBAR LAMA) */}
-                                                                {img.imageId && (
-                                                                    <>
-                                                                        <Button
-                                                                            size="sm"
-                                                                            variant="outline"
-                                                                            onClick={() =>
-                                                                                document
-                                                                                    .getElementById(
-                                                                                        `replace-file-${idx}`
-                                                                                    )
-                                                                                    ?.click()
-                                                                            }
-                                                                        >
-                                                                            Ubah Gambar
-                                                                        </Button>
-
-                                                                        <input
-                                                                            type="file"
-                                                                            id={`replace-file-${idx}`}
-                                                                            accept="image/*"
-                                                                            className="hidden"
-                                                                            onChange={(e) => {
-                                                                                if (
-                                                                                    !e.target.files
-                                                                                        ?.length
-                                                                                )
-                                                                                    return;
-
-                                                                                const file = e.target.files[0];
-                                                                                if (file) {
-                                                                                    replaceImage(
-                                                                                        img.imageId!,
-                                                                                        file
-                                                                                    );
-                                                                                }
-
-                                                                                e.target.value = "";
-                                                                            }}
-                                                                        />
-                                                                    </>
-                                                                )}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
+                                    <div>
+                                        <label className="block mb-1 font-medium">Gambar</label>
+                                        <NewsImagePicker
+                                            images={newsForm.images}
+                                            editable={isEditNews}
+                                            onChange={(images) => setNewsForm((prev) => ({ ...prev, images }))}
+                                            onError={(m) => showToast("error", m)}
+                                        />
+                                    </div>
 
                                     {/* ================= JUDUL ================= */}
                                     <div>
@@ -3049,11 +2863,18 @@ export default function SuperAdminDashboard() {
                                             <>
                                                 <Button
                                                     variant="outline"
-                                                    onClick={() => setIsEditNews(false)}
+                                                    disabled={savingNews}
+                                                    onClick={() => {
+                                                        // buang perubahan: muat ulang data asli
+                                                        setIsEditNews(false);
+                                                        getDetailNews(newsForm.id);
+                                                    }}
                                                 >
                                                     Batal
                                                 </Button>
-                                                <Button onClick={updateNews}>Simpan</Button>
+                                                <Button onClick={updateNews} disabled={savingNews}>
+                                                    {savingNews ? "Menyimpan..." : "Simpan"}
+                                                </Button>
                                             </>
                                         )}
                                     </div>

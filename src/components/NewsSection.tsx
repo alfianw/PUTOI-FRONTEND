@@ -14,14 +14,7 @@ function slugify(text: string) {
     .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "./ui/dialog";
-
-import { Calendar, User, ArrowRight } from "lucide-react";
+import { Calendar, User, ArrowRight, Newspaper } from "lucide-react";
 
 export function NewsSection() {
     const navigate = useNavigate();
@@ -31,65 +24,37 @@ export function NewsSection() {
   const [totalPages, setTotalPages] = useState(1);
   const [filterTitle, setFilterTitle] = useState("");
 
-  const [showDetail, setShowDetail] = useState(false);
-  const [detailData, setDetailData] = useState<any>(null);
-  const [detailImageIndex, setDetailImageIndex] = useState(0);
   const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
-  // ===================== FETCH NEWS =====================
-  const fetchNews = async () => {
-    setLoading(true);
-
-    const body = {
-      sortBy: "id",
-      sortOrder: "desc",
-      limit: "6",
-      page: String(page),
-      filters: {
-        title: filterTitle,
-        author: "",
-      },
-    };
-
-    const res = await fetch(`${API_BASE}/api/news/paginaton`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-
-    const data = await res.json();
-
-    setNews(data.data || []);
-    setTotalPages(data.totalPages || 1);
-    setLoading(false);
-  };
-
-  // ===================== FETCH DETAIL =====================
-  const fetchDetail = async (id: number) => {
-    const res = await fetch(`${API_BASE}/api/news/detail`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-
-    const data = await res.json();
-    setDetailData(data.data);
-    setDetailImageIndex(0);
-    setShowDetail(true);
-  };
-
+  // Satu effect untuk page + filter (debounce) agar tidak ada fetch ganda/balapan
   useEffect(() => {
-    fetchNews();
-  }, [page]);
-
-  useEffect(() => {
-    const delay = setTimeout(() => {
-      setPage(1);
-      fetchNews();
-    }, 500);
-
-    return () => clearTimeout(delay);
-  }, [filterTitle]);
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_BASE}/api/news/paginaton`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sortBy: "id",
+            sortOrder: "desc",
+            limit: "6",
+            page: String(page),
+            filters: { title: filterTitle, author: "" },
+          }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+        setNews(data.data || []);
+        setTotalPages(Math.max(1, data.totalPages || 1));
+      } catch {
+        if (!cancelled) setNews([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, filterTitle ? 400 : 0);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [page, filterTitle]);
 
   return (
     <section id="news" className="py-20 bg-white">
@@ -109,18 +74,20 @@ export function NewsSection() {
         <div className="flex justify-end mb-6">
           <Input
             placeholder="Cari berita..."
-            className="w-80 shadow-sm"
+            className="w-full sm:w-80 shadow-sm"
             value={filterTitle}
-            onChange={(e) => setFilterTitle(e.target.value)}
+            aria-label="Cari berita"
+            onChange={(e) => { setFilterTitle(e.target.value); setPage(1); }}
           />
         </div>
 
-        {/* CARD GRID (TIDAK DIUBAH SAMA SEKALI) */}
-        <div className="grid md:grid-cols-3 grid-cols-1 gap-6">
+        {/* CARD GRID */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 grid-cols-1 gap-6">
           {loading ? (
             <>
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <Card key={i} className="overflow-hidden animate-pulse">
+                  <div className="aspect-video bg-gray-200" />
                   <div className="p-6 space-y-4">
                     <div className="h-4 bg-gray-300 rounded"></div>
                     <div className="h-3 bg-gray-300 rounded w-2/3"></div>
@@ -137,10 +104,24 @@ export function NewsSection() {
             news.map((item) => (
               <Card
                 key={item.id}
-                className="overflow-hidden hover:shadow-xl transition-all duration-300 group cursor-pointer"
+                className="overflow-hidden hover:shadow-xl transition-shadow duration-300 group cursor-pointer flex flex-col"
                 onClick={() => navigate(`/news/${slugify(item.title)}`)}
               >
-                <div className="p-6 space-y-4">
+                <div className="aspect-video bg-gray-100 overflow-hidden">
+                  {item.thumbnail ? (
+                    <img
+                      src={encodeURI(`${API_BASE}${item.thumbnail}`)}
+                      alt={item.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-300">
+                      <Newspaper className="w-12 h-12" aria-hidden="true" />
+                    </div>
+                  )}
+                </div>
+                <div className="p-6 space-y-4 flex-1 flex flex-col">
                   {/* DATE */}
                   <div className="flex items-center gap-2 text-sm text-gray-500">
                     <Calendar className="w-4 h-4" />
@@ -171,14 +152,14 @@ export function NewsSection() {
                   )}
 
                   {/* FOOTER */}
-                  <div className="flex items-center justify-between pt-4 border-t">
+                  <div className="flex items-center justify-between pt-4 border-t mt-auto">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <User className="w-4 h-4" />
                       <span>{item.author}</span>
                     </div>
                     <Button
                       variant="ghost"
-                      className="gap-2 !hover:text-white hover:bg-blue-900 cursor-pointer"
+                      className="gap-2 hover:!text-white hover:bg-blue-900 cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
                         navigate(`/news/${slugify(item.title)}`);
@@ -195,10 +176,10 @@ export function NewsSection() {
         </div>
 
         {/* PAGINATION */}
-        <div className="flex justify-between pt-4">
+        <div className="flex items-center justify-between pt-8">
           <Button
             variant="outline"
-            disabled={page === 1}
+            disabled={page <= 1 || loading}
             onClick={() => setPage(page - 1)}
           >
             Sebelumnya
@@ -208,101 +189,12 @@ export function NewsSection() {
 
           <Button
             variant="outline"
-            disabled={page === totalPages}
+            disabled={page >= totalPages || loading}
             onClick={() => setPage(page + 1)}
           >
             Selanjutnya
           </Button>
         </div>
-
-        {/* DETAIL MODAL */}
-        <Dialog open={showDetail} onOpenChange={setShowDetail}>
-          <DialogContent style={{ maxWidth: "1000px", maxHeight: "600px", overflowY: "auto" }}>
-
-            {detailData && (
-              <div className="space-y-4 text-gray-800">
-
-                {/* Image carousel (above title) */}
-                {detailData.images && detailData.images.length > 0 && (
-                  <div className="w-full h-64 bg-gray-100 rounded overflow-hidden relative">
-                    <img
-                      src={encodeURI(`${API_BASE}${detailData.images[detailImageIndex].imagePath}`)}
-                      alt={detailData.title}
-                      className="w-full h-full object-cover"
-                    />
-
-                    {detailData.images.length > 1 && (
-                      <>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDetailImageIndex((i) => (i <= 0 ? detailData.images.length - 1 : i - 1));
-                          }}
-                          className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 text-white rounded-full w-8 h-8 flex items-center justify-center"
-                          aria-label="previous image"
-                        >
-                          ‹
-                        </button>
-
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDetailImageIndex((i) => (i >= detailData.images.length - 1 ? 0 : i + 1));
-                          }}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 text-white rounded-full w-8 h-8 flex items-center justify-center"
-                          aria-label="next image"
-                        >
-                          ›
-                        </button>
-
-                        <div className="absolute left-1/2 -translate-x-1/2 bottom-2 bg-black/40 text-white text-xs px-2 py-1 rounded">
-                          {detailImageIndex + 1} / {detailData.images.length}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                <h2 className="text-xl font-bold text-center mb-3 mt-4">
-                  {detailData.title}
-                </h2>
-
-                <div
-                  className="text-sm leading-relaxed max-w-full break-words card-description"
-                  dangerouslySetInnerHTML={{ __html: detailData.description }}
-                />
-
-                <div className="border-t pt-4 text-sm space-y-2">
-                  <p><strong>Author:</strong> {detailData.author}</p>
-                  <p>
-                    <strong>Tanggal:</strong>{" "}
-                    {new Date(detailData.createdAt).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </p>
-
-                  {detailData.fileDescription && (
-                    <p><strong>File Description:</strong> {detailData.fileDescription}</p>
-                  )}
-                </div>
-
-                {/* Jika ada file URL */}
-                {detailData.fileUrl && (
-                  <a
-                    href={detailData.fileUrl}
-                    target="_blank"
-                    className="block mt-4 text-blue-700 underline text-center"
-                  >
-                    Lihat Lampiran
-                  </a>
-                )}
-
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
 
       </div>
     </section>
