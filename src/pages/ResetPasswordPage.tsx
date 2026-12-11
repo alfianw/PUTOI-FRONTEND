@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Button } from "../components/ui/button";
+import logo from "../assets/logo-putoi.png";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 
 export function ResetPasswordPage() {
@@ -62,17 +63,21 @@ export function ResetPasswordPage() {
     if (!token) {
         return (
             <div className="min-h-screen flex items-center justify-center px-4">
-                <div className="max-w-sm w-full p-6 border rounded-md text-center bg-white shadow">
-                    <p className="text-red-600">Token tidak ditemukan. Pastikan link reset password benar.</p>
+                <div className="max-w-sm w-full rounded-2xl bg-white p-8 text-center shadow-xl ring-1 ring-blue-100">
+                    <p className="font-semibold text-gray-900">Link tidak valid</p>
+                    <p className="mt-2 text-sm text-gray-600">Token tidak ditemukan. Pastikan link reset password benar.</p>
+                    <a href="#/" className="mt-6 inline-flex h-11 items-center rounded-md bg-blue-900 px-5 text-sm font-medium text-white hover:bg-blue-800">Kembali ke beranda</a>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-            <div className="sm:max-w-md w-full max-h-[90vh] overflow-y-auto bg-white p-6 rounded-md shadow">
-                <h1 className="text-2xl font-bold mb-6 text-center">Reset Password</h1>
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-blue-100 to-blue-200 px-4 py-10">
+            <div className="w-full sm:max-w-md rounded-2xl bg-white p-8 shadow-xl ring-1 ring-blue-100">
+                <a href="#/" className="mx-auto mb-6 block w-fit"><img src={logo} alt="PUTOI-TIK" className="h-10 w-auto" /></a>
+                <h1 className="text-2xl text-center text-gray-900">Atur ulang password</h1>
+                <p className="mt-2 mb-6 text-center text-sm text-gray-600">Buat password baru minimal 6 karakter.</p>
                 <form onSubmit={handleResetPassword} className="space-y-4">
                     <div className="relative">
                         <Label htmlFor="newPassword">Password Baru</Label>
@@ -87,7 +92,8 @@ export function ResetPasswordPage() {
                         />
                         <button
                             type="button"
-                            className="absolute right-2 top-9 text-gray-500"
+                            className="absolute right-1 top-[30px] flex h-9 w-9 items-center justify-center text-gray-500 hover:text-gray-800"
+                            aria-label={showNewPassword ? "Sembunyikan password" : "Tampilkan password"}
                             onClick={() => setShowNewPassword(prev => !prev)}
                         >
                             {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -107,19 +113,20 @@ export function ResetPasswordPage() {
                         />
                         <button
                             type="button"
-                            className="absolute right-2 top-9 text-gray-500"
+                            className="absolute right-1 top-[30px] flex h-9 w-9 items-center justify-center text-gray-500 hover:text-gray-800"
+                            aria-label={showConfirmPassword ? "Sembunyikan password" : "Tampilkan password"}
                             onClick={() => setShowConfirmPassword(prev => !prev)}
                         >
                             {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                     </div>
 
-                    {error && <div className="text-red-600 text-sm">{error}</div>}
-                    {success && <div className="text-green-600 text-sm">{success}</div>}
+                    {error && <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+                    {success && <div role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{success}</div>}
 
                     <Button
                         type="submit"
-                        className="w-full bg-gradient-to-r from-blue-900 to-blue-600 hover:from-blue-800 hover:to-blue-500"
+                        className="h-11 w-full cursor-pointer bg-gradient-to-r from-blue-900 to-blue-600 hover:from-blue-800 hover:to-blue-500"
                         disabled={loading}
                     >
                         {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Memproses...</> : "Reset Password"}

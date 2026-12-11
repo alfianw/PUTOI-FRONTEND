@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
-import { Card } from "./ui/card";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
+import { SectionHeader } from "./site/SectionHeader";
+import { SearchField } from "./site/SearchField";
+import { Pager } from "./site/Pager";
+import { EmptyState } from "./site/EmptyState";
+import { stripHtml } from "./site/stripHtml";
 
 
 import { useNavigate } from "react-router-dom";
@@ -56,146 +58,95 @@ export function NewsSection() {
     return () => { cancelled = true; clearTimeout(t); };
   }, [page, filterTitle]);
 
+  const fmt = (d: string) =>
+    new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
   return (
-    <section id="news" className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="news" className="scroll-mt-20 bg-white py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          icon={Newspaper}
+          eyebrow="Berita"
+          title="Berita & Artikel Terbaru"
+          subtitle="Informasi terkini seputar kegiatan, pelatihan, dan teknologi di PUTOI-TIK"
+        />
 
-        {/* HEADER */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl lg:text-4xl text-gray-900 mb-4">
-            Berita & Artikel Terbaru
-          </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Informasi terkini seputar dunia pendidikan dan teknologi
-          </p>
-        </div>
+        <SearchField
+          value={filterTitle}
+          onChange={(v) => { setFilterTitle(v); setPage(1); }}
+          placeholder="Cari berita..."
+        />
 
-        {/* FILTER */}
-        <div className="flex justify-end mb-6">
-          <Input
-            placeholder="Cari berita..."
-            className="w-full sm:w-80 shadow-sm"
-            value={filterTitle}
-            aria-label="Cari berita"
-            onChange={(e) => { setFilterTitle(e.target.value); setPage(1); }}
-          />
-        </div>
-
-        {/* CARD GRID */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 grid-cols-1 gap-6">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {loading ? (
-            <>
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Card key={i} className="overflow-hidden animate-pulse">
-                  <div className="aspect-video bg-gray-200" />
-                  <div className="p-6 space-y-4">
-                    <div className="h-4 bg-gray-300 rounded"></div>
-                    <div className="h-3 bg-gray-300 rounded w-2/3"></div>
-                    <div className="h-3 bg-gray-300 rounded w-1/2"></div>
-                  </div>
-                </Card>
-              ))}
-            </>
-          ) : news.length === 0 ? (
-            <div className="col-span-full text-center py-20 text-gray-600 text-xl">
-              Data tidak ditemukan
-            </div>
-          ) : (
-            news.map((item) => (
-              <Card
-                key={item.id}
-                className="overflow-hidden hover:shadow-xl transition-shadow duration-300 group cursor-pointer flex flex-col"
-                onClick={() => navigate(`/news/${slugify(item.title)}`)}
-              >
-                <div className="aspect-video bg-gray-100 overflow-hidden">
-                  {item.thumbnail ? (
-                    <img
-                      src={encodeURI(`${API_BASE}${item.thumbnail}`)}
-                      alt={item.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-300">
-                      <Newspaper className="w-12 h-12" aria-hidden="true" />
-                    </div>
-                  )}
+            [1, 2, 3].map((i) => (
+              <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-gray-100 bg-white">
+                <div className="aspect-video bg-gray-200" />
+                <div className="space-y-3 p-6">
+                  <div className="h-3 w-1/3 rounded bg-gray-200" />
+                  <div className="h-5 w-3/4 rounded bg-gray-200" />
+                  <div className="h-3 rounded bg-gray-200" />
                 </div>
-                <div className="p-6 space-y-4 flex-1 flex flex-col">
-                  {/* DATE */}
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
-                    <Calendar className="w-4 h-4" />
-                    <span>
-                      {new Date(item.createdAt).toLocaleDateString("id-ID", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </span>
-                  </div>
-
-                  {/* TITLE */}
-                  <h3 className="text-xl text-gray-900 line-clamp-2 group-hover:text-blue-900 transition-colors">
-                    {item.title}
-                  </h3>
-
-                  <div
-                    className="text-gray-600 line-clamp-3 prose prose-sm max-w-full break-words"
-                    dangerouslySetInnerHTML={{ __html: item.description }}
-                  />
-
-                  {/* Optional File Description */}
-                  {item.fileDescription && (
-                    <p className="text-gray-500 text-sm line-clamp-2 italic">
-                      {item.fileDescription}
-                    </p>
-                  )}
-
-                  {/* FOOTER */}
-                  <div className="flex items-center justify-between pt-4 border-t mt-auto">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <User className="w-4 h-4" />
-                      <span>{item.author}</span>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      className="gap-2 hover:!text-white hover:bg-blue-900 cursor-pointer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/news/${slugify(item.title)}`);
-                      }}
-                    >
-                      Baca
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
+              </div>
             ))
+          ) : news.length === 0 ? (
+            <EmptyState text="Berita tidak ditemukan" hint="Coba kata kunci lain." />
+          ) : (
+            news.map((item) => {
+              const href = `/news/${slugify(item.title)}`;
+              return (
+                <article
+                  key={item.id}
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl"
+                >
+                  <div className="aspect-video overflow-hidden bg-blue-50">
+                    {item.thumbnail ? (
+                      <img
+                        src={encodeURI(`${API_BASE}${item.thumbnail}`)}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-blue-200">
+                        <Newspaper className="h-12 w-12" aria-hidden="true" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex items-center gap-2 text-xs font-medium text-blue-900">
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <time dateTime={item.createdAt}>{fmt(item.createdAt)}</time>
+                    </div>
+                    <h3 className="mt-3 line-clamp-2 text-xl text-gray-900 transition-colors group-hover:text-blue-900">
+                      {/* link menutupi seluruh kartu agar bisa diklik dan dibuka via keyboard */}
+                      <button
+                        type="button"
+                        onClick={() => navigate(href)}
+                        className="cursor-pointer text-left after:absolute after:inset-0 focus-visible:outline-none"
+                      >
+                        {item.title}
+                      </button>
+                    </h3>
+                    <p className="mt-2 line-clamp-3 text-sm text-gray-600">{stripHtml(item.description)}</p>
+                    <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-4 text-sm">
+                      <span className="flex items-center gap-2 text-gray-600">
+                        <User className="h-4 w-4" aria-hidden="true" />
+                        {item.author}
+                      </span>
+                      <span className="flex items-center gap-1 font-medium text-blue-900">
+                        Baca
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
           )}
         </div>
 
-        {/* PAGINATION */}
-        <div className="flex items-center justify-between pt-8">
-          <Button
-            variant="outline"
-            disabled={page <= 1 || loading}
-            onClick={() => setPage(page - 1)}
-          >
-            Sebelumnya
-          </Button>
-
-          <div className="text-gray-700">Halaman {page} dari {totalPages}</div>
-
-          <Button
-            variant="outline"
-            disabled={page >= totalPages || loading}
-            onClick={() => setPage(page + 1)}
-          >
-            Selanjutnya
-          </Button>
-        </div>
-
+        <Pager page={page} totalPages={totalPages} onChange={setPage} disabled={loading} />
       </div>
     </section>
   );

@@ -42,25 +42,25 @@ export function ServicesSection() {
       icon: Wrench,
       title: "Jasa System Integrator",
       desc: "Layanan integrasi sistem untuk menghubungkan perangkat, sensor, software, dan kontrol industri menjadi satu kesatuan yang efisien. Kami membantu desain, instalasi, hingga commissioning sistem otomasi, SCADA, IoT, dan instrumentasi sehingga proses operasional lebih cepat, aman, dan mudah dimonitor.",
-      color: "from-blue-700 to-blue-500"
+      color: "from-blue-700 to-blue-600"
     },
     {
       icon: FlaskConical,
       title: "Jasa Sewa TUK",
       desc: "Menyediakan layanan penyewaan Tempat Uji Kompetensi (TUK) lengkap dengan fasilitas dan peralatan standar SKKNI untuk kebutuhan sertifikasi kompetensi. Cocok untuk lembaga pelatihan, institusi pendidikan, hingga industri yang membutuhkan sarana uji kompetensi tersertifikasi.",
-      color: "from-blue-600 to-blue-400"
+      color: "from-blue-900 to-blue-700"
     },
     {
       icon: Zap,
       title: "Sewa Power Quality Analyzer",
       desc: "Layanan sewa Power Quality Analyzer (PQA) untuk kebutuhan pengukuran kualitas daya listrik, analisis harmonisa, arus, tegangan, dan gangguan pada sistem kelistrikan. Perangkat siap pakai, akurat, dan didukung panduan teknis sehingga dapat membantu audit energi, troubleshooting, maupun inspeksi instalasi.",
-      color: "from-blue-500 to-blue-300"
+      color: "from-blue-800 to-blue-600"
     },
     {
       icon: Droplets,
       title: "Sewa Water Quality Analyzer",
       desc: "Layanan sewa Water Quality Analyzer untuk kebutuhan pengukuran kualitas air pada laboratorium, industri, instalasi pengolahan air, maupun penelitian. Perangkat mampu mengukur parameter penting seperti pH, konduktivitas, turbidity, DO (Dissolved Oxygen), dan suhu dengan akurasi tinggi. Tersedia paket harian hingga bulanan, lengkap dengan panduan penggunaan sehingga memudahkan proses monitoring dan analisis kualitas air secara cepat dan tepat.",
-      color: "from-blue-400 to-blue-200"
+      color: "from-blue-700 to-blue-600"
     }
   ];
 
@@ -69,11 +69,11 @@ export function ServicesSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-900 px-4 py-2 rounded-full mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-blue-900 ring-1 ring-blue-100 mb-4">
             <GraduationCap className="w-4 h-4" />
             <span className="text-sm">Layanan Kami</span>
           </div>
-          <h2 className="text-4xl mb-4 text-blue-900">Layanan Kami</h2>
+          <h2 className="text-3xl sm:text-4xl mb-4 text-blue-900">Layanan Kami</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Layanan pelatihan profesional dan jasa kalibrasi berkualitas tinggi
           </p>
@@ -96,7 +96,7 @@ export function ServicesSection() {
                   }}
                 >
                   {/* Dark overlay */}
-                  <div className="absolute inset-0 bg-black bg-opacity-75 group-hover:bg-opacity-80 transition-all duration-300" />
+                  <div className="absolute inset-0 bg-black/75 group-hover:bg-black/80 transition-all duration-300" />
                   
                   {/* Content */}
                   <div className="relative h-full p-8 flex flex-col justify-between text-white">

@@ -10,7 +10,12 @@ import {
 } from "./ui/dialog";
 
 import { AuthModal } from "./AuthModal";
-import { Check, Clock, Users, Calendar } from "lucide-react";
+import { Check, Clock, Users, Calendar, GraduationCap, CheckCircle2, XCircle } from "lucide-react";
+import { SectionHeader } from "./site/SectionHeader";
+import { SearchField } from "./site/SearchField";
+import { Pager } from "./site/Pager";
+import { EmptyState } from "./site/EmptyState";
+import { stripHtml } from "./site/stripHtml";
 import pelatihanScada from "../assets/pelatihan/pelatihan-scada.png";
 import pelatihanLabview from "../assets/pelatihan/pelatihan-labview.png";
 
@@ -191,7 +196,7 @@ export function FeaturedCourses() {
   return (
     <>
 
-      <section id="courses" className="py-20 bg-gray-50">
+      <section id="courses" className="scroll-mt-20 bg-gray-50 py-20 sm:py-24">
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* AUTH MODAL */}
@@ -201,136 +206,119 @@ export function FeaturedCourses() {
             mode={authMode}
           />
 
-          {/* HEADER */}
-          <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl text-gray-900 mb-4">Pelatihan</h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Pilihan pelatihan terbaik dengan kategori beragam
-            </p>
-          </div>
+          <SectionHeader
+            icon={GraduationCap}
+            eyebrow="Pelatihan"
+            title="Program Pelatihan"
+            subtitle="Pilihan pelatihan terstandar industri, dari SCADA hingga kalibrasi"
+          />
 
-          {/* FILTER */}
-          <div className="flex justify-end mb-6">
-            <Input
-              placeholder="Cari pelatihan..."
-              className="w-80 shadow-sm"
-              value={filterTitle}
-              onChange={(e) => setFilterTitle(e.target.value)}
-            />
-          </div>
+          <SearchField value={filterTitle} onChange={setFilterTitle} placeholder="Cari pelatihan..." />
 
           {/* TOAST */}
           {toast && (
             <div
-              className={`fixed top-[80px] left-5 min-w-[250px] px-4 py-3 rounded-lg shadow-lg border flex items-center gap-3 transition-opacity duration-300 z-50 bg-white`}
+              role="status"
+              className="fixed top-20 left-5 z-50 flex min-w-[250px] items-center gap-3 rounded-lg border bg-white px-4 py-3 shadow-lg"
             >
               {toast.type === "success" ? (
-                <span className="text-green-600 text-xl">✔️</span>
+                <CheckCircle2 className="h-5 w-5 text-green-600" aria-hidden="true" />
               ) : (
-                <span className="text-red-600 text-xl">❌</span>
+                <XCircle className="h-5 w-5 text-red-600" aria-hidden="true" />
               )}
-              <span className="text-gray-800 font-medium">{toast.message}</span>
+              <span className="font-medium text-gray-800">{toast.message}</span>
             </div>
           )}
 
           {/* CARD GRID */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {loading ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <Card key={i} className="overflow-hidden animate-pulse rounded-xl shadow-lg">
-                  <div className="h-[380px] bg-gray-300"></div>
-                  <div className="p-6 space-y-4">
-                    <div className="h-4 bg-gray-300 rounded"></div>
-                    <div className="h-3 bg-gray-300 rounded w-2/3"></div>
-                    <div className="h-3 bg-gray-300 rounded w-1/2"></div>
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-gray-100 bg-white">
+                  <div className="aspect-[16/10] bg-gray-200" />
+                  <div className="space-y-3 p-6">
+                    <div className="h-5 w-3/4 rounded bg-gray-200" />
+                    <div className="h-3 rounded bg-gray-200" />
+                    <div className="h-3 w-2/3 rounded bg-gray-200" />
                   </div>
-                </Card>
+                </div>
               ))
             ) : trainings.length === 0 ? (
-              <div className="col-span-full text-center py-20 text-gray-600 text-xl">
-                Data tidak ditemukan
-              </div>
+              <EmptyState hint="Coba kata kunci lain." />
             ) : (
-              trainings.map((item: any, idx: number) => (
-                <Card
-                  key={item.id}
-                  className="relative p-0 rounded-xl overflow-hidden group shadow-lg h-[400px] transition-all duration-300 hover:shadow-2xl hover:scale-105"
-                  style={{
-                    backgroundImage: `url(${pelatihanImages[idx % pelatihanImages.length]})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center'
-                  }}
-                >
-                  <div className="absolute inset-0 bg-black bg-opacity-85 group-hover:bg-opacity-90 transition-all duration-300" />
-                  <div className="relative h-full p-6 flex flex-col justify-between text-white">
-                    <div>
-                      <h3
-                        className="text-2xl font-bold mb-2 h-16 leading-tight line-clamp-2 overflow-hidden"
-                        style={{ maxHeight: '64px' }}
-                      >
-                        {item.trainingTitle}
-                      </h3>
-                      <p className="text-sm mb-4 line-clamp-4 overflow-hidden" style={{ maxHeight: "84px" }}>
-                        {item.description || item.shortDescription || "Deskripsi singkat tidak tersedia."}
-                      </p>
+              trainings.map((item: any, idx: number) => {
+                const registered = registeredTrainings.has(item.id);
+                const closed = registered || item.quotaFull;
+                return (
+                  <article
+                    key={item.id}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl"
+                  >
+                    <div className="relative aspect-[16/10] overflow-hidden bg-blue-50">
+                      <img
+                        src={pelatihanImages[idx % pelatihanImages.length]}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {item.quotaFull && (
+                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-red-600 shadow">
+                          Kuota penuh
+                        </span>
+                      )}
                     </div>
 
-                    <div className="space-y-2 text-sm">
-                      <div className="flex items-center gap-2">
-                        <Clock size={16} className="text-white opacity-90" />
-                        <span><strong>Durasi:</strong> {item.duration}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Users size={16} className="text-white opacity-90" />
-                        <span><strong>Minimal Peserta:</strong> {item.minimumParticipants}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Calendar size={16} className="text-white opacity-90" />
-                        <span><strong>Jadwal:</strong> {item.implementationSchedule}</span>
-                      </div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <h3 className="line-clamp-2 text-xl text-gray-900">{item.trainingTitle}</h3>
+                      <p className="mt-2 line-clamp-3 text-sm text-gray-600">
+                        {stripHtml(item.description || item.shortDescription) || "Deskripsi singkat tidak tersedia."}
+                      </p>
 
-                      <div className="flex justify-between mt-4">
+                      <dl className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-700">
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-4 w-4 shrink-0 text-blue-900" aria-hidden="true" />
+                          <dt className="text-gray-500">Durasi</dt>
+                          <dd className="ml-auto text-right font-medium">{item.duration ? `${item.duration} hari` : "-"}</dd>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Users className="h-4 w-4 shrink-0 text-blue-900" aria-hidden="true" />
+                          <dt className="text-gray-500">Min. peserta</dt>
+                          <dd className="ml-auto text-right font-medium">{item.minimumParticipants || "-"}</dd>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4 shrink-0 text-blue-900" aria-hidden="true" />
+                          <dt className="text-gray-500">Jadwal</dt>
+                          <dd className="ml-auto text-right font-medium">{item.implementationSchedule || "-"}</dd>
+                        </div>
+                      </dl>
+
+                      <div className="mt-auto flex gap-3 pt-6">
                         <Button
                           variant="outline"
+                          className="h-11 flex-1 cursor-pointer"
                           onClick={(e) => { e.stopPropagation(); fetchDetail(item.id); }}
-                          className="border-white text-white bg-transparent cursor-pointer hover:bg-transparent hover:text-white hover:border-white"
                         >
                           Detail
                         </Button>
-
                         <Button
-                          disabled={registeredTrainings.has(item.id) || item.quotaFull}
-                          className={`border border-transparent cursor-pointer ${registeredTrainings.has(item.id) || item.quotaFull
-                            ? 'bg-white text-gray-600 cursor-not-allowed opacity-70'
-                            : 'bg-white text-blue-900 hover:bg-white hover:text-blue-900'
-                            }`}
+                          disabled={closed}
+                          className="h-11 flex-1 cursor-pointer bg-blue-900 text-white hover:bg-blue-800 disabled:bg-gray-200 disabled:text-gray-600"
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (!registeredTrainings.has(item.id) && !item.quotaFull) {
-                              handleDaftarClick(item.id, item.trainingTitle);
-                            }
+                            if (!closed) handleDaftarClick(item.id, item.trainingTitle);
                           }}
                         >
-                          {registeredTrainings.has(item.id)
-                            ? 'Anda Sudah Terdaftar'
-                            : item.quotaFull
-                              ? 'Kuota Penuh'
-                              : 'Daftar'}
+                          {registered ? "Sudah terdaftar" : item.quotaFull ? "Kuota penuh" : "Daftar"}
                         </Button>
                       </div>
                     </div>
-                  </div>
-                </Card>
-              ))
+                  </article>
+                );
+              })
             )}
           </div>
 
-          {/* PAGINATION */}
-          <div className="flex justify-between pt-4">
-            <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Sebelumnya</Button>
-            <div className="text-gray-700">Halaman {page} dari {totalPages}</div>
-            <Button variant="outline" disabled={page === totalPages} onClick={() => setPage(page + 1)}>Selanjutnya</Button>
-          </div>
+          <Pager page={page} totalPages={totalPages} onChange={setPage} disabled={loading} />
 
           {/* DETAIL MODAL */}
           <Dialog open={showDetail} onOpenChange={setShowDetail}>
@@ -342,11 +330,14 @@ export function FeaturedCourses() {
               {detailData && (
                 <div className="space-y-4 text-gray-800">
 
-                  <h2 className="text-xl font-bold text-center mb-3 mt-4">
+                  <h2 className="text-2xl text-blue-900">
                     {detailData.trainingTitle}
                   </h2>
 
-                  <p className="text-sm leading-relaxed">{detailData.description}</p>
+                  <div
+                    className="prose prose-sm max-w-none text-gray-700"
+                    dangerouslySetInnerHTML={{ __html: detailData.description || "" }}
+                  />
 
                   {/* Informasi Umum */}
                   <div className="space-y-3 text-sm">
