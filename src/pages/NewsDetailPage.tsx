@@ -1,8 +1,8 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Calendar, User, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, User, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
-// import { Navbar } from '../components/Navbar';
+import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 
 export default function NewsDetailPage() {
@@ -97,119 +97,143 @@ export default function NewsDetailPage() {
     fetchDetail();
   }, [slug]);
 
-  if (loading) {
-    return <>
-      <div className="min-h-screen flex items-center justify-center text-gray-600">Loading...</div>
+  const toNews = () => {
+    navigate('/');
+    setTimeout(() => document.getElementById('news')?.scrollIntoView({ behavior: 'smooth' }), 150);
+  };
+  const imgs = data?.images ?? [];
+  const src = (p: string) => encodeURI(`${API_BASE}${p}`);
+
+  const shell = (children: React.ReactNode) => (
+    <div className="min-h-screen bg-white">
+      <Navbar />
+      {children}
       <Footer />
-    </>;
+    </div>
+  );
+
+  if (loading) {
+    return shell(
+      <div className="mx-auto max-w-3xl animate-pulse px-4 py-16">
+        <div className="h-4 w-40 rounded bg-gray-200" />
+        <div className="mt-6 h-10 w-3/4 rounded bg-gray-200" />
+        <div className="mt-8 aspect-video rounded-2xl bg-gray-200" />
+        <div className="mt-8 space-y-3">
+          <div className="h-4 rounded bg-gray-200" />
+          <div className="h-4 w-5/6 rounded bg-gray-200" />
+        </div>
+      </div>
+    );
   }
   if (!data) {
-    return <>
-      <div className="min-h-screen flex items-center justify-center text-gray-600">Berita tidak ditemukan.</div>
-      <Footer />
-    </>;
+    return shell(
+      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center">
+        <p className="text-xl font-semibold text-gray-900">Berita tidak ditemukan</p>
+        <p className="mt-2 text-gray-600">Berita mungkin sudah dihapus atau tautannya salah.</p>
+        <Button className="mt-6 cursor-pointer bg-blue-900 hover:bg-blue-800" onClick={toNews}>
+          Lihat semua berita
+        </Button>
+      </div>
+    );
   }
 
-  return (
-    <>
-      <section className="py-20 bg-white min-h-screen">
-        <div className="max-w-2xl mx-auto px-4">
-          <Button
-            variant="outline"
-            className="mb-6 cursor-pointer"
-            onClick={() => navigate(-1)}
-          >
-            &larr; Kembali
-          </Button>
-          {/* Breadcrumb */}
-          <nav className="mb-6 text-sm" aria-label="Breadcrumb">
-            <ol className="flex items-center gap-2 text-gray-500">
-              <li>
-                <a href="/" className="hover:text-blue-900">Beranda</a>
-                <span className="px-2">/</span>
-              </li>
-              <li>
-                <a href="/#news" className="hover:text-blue-900">Berita</a>
-                <span className="px-2">/</span>
-              </li>
-              <li className="text-blue-900 font-medium line-clamp-1 max-w-[180px] truncate" title={data.title}>{data.title}</li>
-            </ol>
-          </nav>
-          <div className="mb-8">
-            {/* Image carousel above title */}
-            {data.images && data.images.length > 0 && (
-              <div className="max-w-2xl mx-auto mb-6">
-                <div className="w-full aspect-video bg-gray-100 rounded-lg overflow-hidden relative">
-                  <img
-                    src={encodeURI(`${API_BASE}${data.images[imageIndex].imagePath}`)}
-                    alt={data.title}
-                    className="w-full h-full object-cover cursor-pointer"
-                    onClick={() => setImageIndex(i => (i >= data.images.length - 1 ? 0 : i + 1))}
-                  />
+  return shell(
+    <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <nav className="text-sm" aria-label="Breadcrumb">
+        <ol className="flex min-w-0 items-center gap-2 text-gray-500">
+          <li><a href="#/" className="hover:text-blue-900">Beranda</a></li>
+          <li aria-hidden="true">/</li>
+          <li><button type="button" onClick={toNews} className="cursor-pointer hover:text-blue-900">Berita</button></li>
+          <li aria-hidden="true">/</li>
+          <li className="truncate font-medium text-blue-900" title={data.title} aria-current="page">{data.title}</li>
+        </ol>
+      </nav>
 
-                  {data.images.length > 1 && (
-                    <>
-                      <button
-                        onClick={() => setImageIndex(i => (i <= 0 ? data.images.length - 1 : i - 1))}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 bg-blue-600 hover:bg-blue-700 text-white rounded-full w-9 h-9 flex items-center justify-center shadow-lg"
-                        aria-label="previous image"
-                      >
-                        <ChevronLeft className="w-5 h-5" strokeWidth={2.5} />
-                      </button>
+      <header className="mt-6">
+        <h1 className="text-3xl leading-tight text-gray-900 sm:text-4xl">{data.title}</h1>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-600">
+          <span className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-blue-900" aria-hidden="true" />
+            <time dateTime={data.createdAt}>
+              {new Date(data.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+            </time>
+          </span>
+          <span className="flex items-center gap-2">
+            <User className="h-4 w-4 text-blue-900" aria-hidden="true" />
+            {data.author}
+          </span>
+        </div>
+      </header>
 
-                      <button
-                        onClick={() => setImageIndex(i => (i >= data.images.length - 1 ? 0 : i + 1))}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 bg-blue-600 hover:bg-blue-700 text-white rounded-full w-9 h-9 flex items-center justify-center shadow-lg"
-                        aria-label="next image"
-                      >
-                        <ChevronRight className="w-5 h-5" strokeWidth={2.5} />
-                      </button>
-
-                      <div className="absolute left-1/2 -translate-x-1/2 bottom-2 bg-black/40 text-white text-xs px-2 py-1 rounded">
-                        {imageIndex + 1} / {data.images.length}
-                      </div>
-                    </>
-                  )}
-                </div>
-                {/* Thumbnails */}
-                {data.images.length > 1 && (
-                  <div className="flex gap-2 justify-center mt-3">
-                    {data.images.map((im: any, idx: number) => (
-                      <button
-                        key={idx}
-                        onClick={() => setImageIndex(idx)}
-                        className={`w-16 h-12 overflow-hidden rounded border cursor-pointer ${idx === imageIndex ? 'ring-2 ring-blue-600' : 'opacity-70 hover:opacity-100'}`}
-                        aria-label={`show image ${idx + 1}`}>
-                        <img src={encodeURI(`${API_BASE}${im.imagePath}`)} alt="" loading="lazy" className="w-full h-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+      {imgs.length > 0 && (
+        <figure className="mt-8">
+          <div className="relative aspect-video overflow-hidden rounded-2xl bg-gray-100 shadow-sm">
+            <img src={src(imgs[imageIndex].imagePath)} alt={data.title} className="h-full w-full object-cover" />
+            {imgs.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setImageIndex(i => (i <= 0 ? imgs.length - 1 : i - 1))}
+                  className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-900 shadow-lg hover:bg-white"
+                  aria-label="Gambar sebelumnya"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImageIndex(i => (i >= imgs.length - 1 ? 0 : i + 1))}
+                  className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-900 shadow-lg hover:bg-white"
+                  aria-label="Gambar berikutnya"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+                <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">
+                  {imageIndex + 1} / {imgs.length}
+                </span>
+              </>
             )}
-
-            <h1 className="text-3xl font-bold text-blue-900 mb-4">{data.title}</h1>
-            <div className="flex items-center gap-4 text-gray-500 mb-2">
-              <Calendar className="w-4 h-4" />
-              <span>{new Date(data.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-              <User className="w-4 h-4 ml-4" />
-              <span>{data.author}</span>
-            </div>
           </div>
-          <div className="prose prose-lg max-w-none break-words text-gray-800 mb-8" dangerouslySetInnerHTML={{ __html: data.description }} />
-          {data.fileDescription && (
-            <div className="bg-blue-50 p-4 rounded mb-4 text-gray-700">
-              <strong>File:</strong> {data.fileDescription}
+          {imgs.length > 1 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {imgs.map((im: any, idx: number) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setImageIndex(idx)}
+                  className={`h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg transition ${idx === imageIndex ? 'ring-2 ring-blue-900 ring-offset-2' : 'opacity-60 hover:opacity-100'}`}
+                  aria-label={`Tampilkan gambar ${idx + 1}`}
+                  aria-current={idx === imageIndex}
+                >
+                  <img src={src(im.imagePath)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </button>
+              ))}
             </div>
           )}
+        </figure>
+      )}
+
+      <div
+        className="prose prose-lg mt-10 max-w-none break-words text-gray-800 prose-headings:text-gray-900 prose-a:text-blue-900"
+        dangerouslySetInnerHTML={{ __html: data.description }}
+      />
+
+      {(data.fileDescription || data.fileUrl) && (
+        <div className="mt-10 rounded-2xl bg-blue-50 p-6 text-gray-700">
+          {data.fileDescription && <p><strong>Lampiran:</strong> {data.fileDescription}</p>}
           {data.fileUrl && (
-            <Button asChild className="mb-4">
+            <Button asChild className="mt-4 bg-blue-900 hover:bg-blue-800">
               <a href={data.fileUrl} target="_blank" rel="noopener noreferrer">Lihat Lampiran</a>
             </Button>
           )}
         </div>
-      </section>
-      <Footer />
-    </>
+      )}
+
+      <div className="mt-12 border-t border-gray-100 pt-8">
+        <Button variant="outline" className="h-11 cursor-pointer" onClick={toNews}>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Kembali ke daftar berita
+        </Button>
+      </div>
+    </article>
   );
 }

@@ -28,14 +28,14 @@ export function ProductsSection() {
       title: "Air Galon 19 Liter",
       desc: "Air galon 19 liter merupakan varian air isi ulang berkualitas tinggi hasil proses RO, Ozonisasi, dan UV. Produk ini diperuntukkan bagi kebutuhan kantor, laboratorium, dan industri kecil menengah.",
       image: galonBotolBesarKecil,
-      gradient: "from-blue-700 to-blue-500"
+      gradient: "from-blue-700 to-blue-600"
     },
     {
       icon: Package,
       title: "Botol Kemasan 600ml & 300ml",
       desc: "Kami menawarkan produksi botol kemasan 600ml dan 300ml siap pakai dengan desain modern dan kemasan yang ramah lingkungan untuk kebutuhan retail dan distribusi.",
       image: botolBesarKecil,
-      gradient: "from-blue-600 to-blue-400"
+      gradient: "from-blue-900 to-blue-700"
     }
   ];
 
@@ -44,11 +44,11 @@ export function ProductsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-blue-900 text-white px-4 py-2 rounded-full mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-blue-900 ring-1 ring-blue-100 mb-4">
             <Droplet className="w-4 h-4" />
             <span className="text-sm">AMDK</span>
           </div>
-          <h2 className="text-4xl mb-4 text-blue-900">AMDK</h2>
+          <h2 className="text-3xl sm:text-4xl mb-4 text-blue-900">AMDK</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-2">
             Air Bersih Berkualitas – Dari Laboratorium ke Masyarakat
           </p>
@@ -77,7 +77,7 @@ export function ProductsSection() {
                     <ImageWithFallback
                       src={product.image}
                       alt={product.title}
-                      className="rounded-2xl shadow-2xl w-full h-[400px] object-cover object-top hover:opacity-90 transition-opacity cursor-pointer"
+                      className="rounded-2xl shadow-xl ring-1 ring-blue-100 w-full h-[320px] sm:h-[400px] object-contain bg-gradient-to-b from-blue-50 to-white p-6 transition-transform duration-300 hover:scale-[1.02] cursor-pointer"
                     />
                   </button>
                 </div>
@@ -108,7 +108,7 @@ export function ProductsSection() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           onClick={() => setOpenImageIndex(null)}
         >
           <div className="max-w-2xl w-full bg-white rounded shadow-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>

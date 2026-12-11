@@ -1,13 +1,17 @@
 import { useState, useEffect } from "react";
-import { Card } from "./ui/card";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog";
+import { Wrench, MessageCircle } from "lucide-react";
+import { SectionHeader } from "./site/SectionHeader";
+import { SearchField } from "./site/SearchField";
+import { Pager } from "./site/Pager";
+import { EmptyState } from "./site/EmptyState";
+import { stripHtml } from "./site/stripHtml";
 import jasa1 from "../assets/jasa/jasa-1.png";
 import jasa2 from "../assets/jasa/jasa-2.png";
 
@@ -81,140 +85,100 @@ export function ServicesSection() {
   }, [filterTitle]);
 
   return (
-    <section id="services" className="py-20 bg-gray-50">
+    <section id="services" className="scroll-mt-20 bg-white py-20 sm:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* HEADER */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl lg:text-4xl text-gray-900 mb-4">Jasa</h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Jasa terbaik yang telah kami siapkan untuk Anda
-          </p>
-        </div>
+        <SectionHeader
+          icon={Wrench}
+          eyebrow="Jasa"
+          title="Layanan Jasa"
+          subtitle="Kalibrasi, system integrator, sewa TUK, dan layanan teknis lainnya"
+        />
 
-        {/* FILTER */}
-        <div className="flex justify-end mb-6">
-          <Input
-            placeholder="Cari Jasa..."
-            className="w-80 shadow-sm"
-            value={filterTitle}
-            onChange={(e) => setFilterTitle(e.target.value)}
-          />
-        </div>
+        <SearchField value={filterTitle} onChange={setFilterTitle} placeholder="Cari jasa..." />
 
         {/* CARD GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {loading ? (
-            <>
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Card key={i} className="overflow-hidden animate-pulse rounded-xl shadow-lg">
-                  <div className="h-[380px] bg-gray-300"></div>
-                  <div className="p-6 space-y-4">
-                    <div className="h-4 bg-gray-300 rounded"></div>
-                    <div className="h-3 bg-gray-300 rounded w-2/3"></div>
-                    <div className="h-3 bg-gray-300 rounded w-1/2"></div>
-                  </div>
-                </Card>
-              ))}
-            </>
+            [1, 2, 3].map((i) => (
+              <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-gray-100 bg-white">
+                <div className="aspect-[16/10] bg-gray-200" />
+                <div className="space-y-3 p-6">
+                  <div className="h-5 w-3/4 rounded bg-gray-200" />
+                  <div className="h-3 rounded bg-gray-200" />
+                </div>
+              </div>
+            ))
           ) : services.length === 0 ? (
-            <div className="col-span-full text-center py-20 text-gray-600 text-xl">
-              Data tidak ditemukan
-            </div>
+            <EmptyState text="Belum ada jasa yang ditampilkan" hint="Hubungi kami untuk kebutuhan layanan khusus." />
           ) : (
             services.map((item: any, idx: number) => (
-              <Card
+              <article
                 key={item.id}
-                className="relative p-0 rounded-xl overflow-hidden group shadow-lg h-[400px] transition-all duration-300 hover:shadow-2xl hover:scale-105"
-                style={{
-                  backgroundImage: `url(${jasaImages[idx % jasaImages.length]})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center'
-                }}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl"
               >
-                <div className="absolute inset-0 bg-black bg-opacity-85 group-hover:bg-opacity-90 transition-all duration-300" />
-                <div className="relative h-full p-6 flex flex-col justify-between text-white">
-                  <div>
-                    <h3
-                      className="text-2xl font-bold mb-2 h-16 leading-tight line-clamp-2 overflow-hidden"
-                      style={{ maxHeight: '64px' }}
+                <div className="relative aspect-[16/10] overflow-hidden bg-blue-50">
+                  <img
+                    src={jasaImages[idx % jasaImages.length]}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {item.category && (
+                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-blue-900 shadow">
+                      {item.category}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="line-clamp-2 text-xl text-gray-900">{item.title}</h3>
+                  <p className="mt-2 line-clamp-3 text-sm text-gray-600">
+                    {stripHtml(item.description) || "Deskripsi singkat tidak tersedia."}
+                  </p>
+                  <div className="mt-auto flex gap-3 pt-6">
+                    <Button
+                      variant="outline"
+                      className="h-11 flex-1 cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); fetchDetail(item.id); }}
                     >
-                      {item.title}
-                    </h3>
-                    <p className="text-sm mb-4 line-clamp-4 overflow-hidden" style={{ maxHeight: "84px" }}>
-                      {item.description || "Deskripsi singkat tidak tersedia."}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-2">
-                      <span><strong>Kategori:</strong> {item.category}</span>
-                    </div>
-
-                    <div className="flex justify-between mt-4">
-                      <Button
-                        variant="outline"
-                        onClick={(e) => { e.stopPropagation(); fetchDetail(item.id); }}
-                        className="border-white text-white bg-transparent cursor-pointer hover:bg-transparent hover:text-white hover:border-white"
-                      >
-                        Detail
-                      </Button>
-
-                      <Button
-                        className="bg-white text-blue-900 border border-transparent cursor-pointer hover:bg-white hover:text-blue-900"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          window.open('https://wa.me/62895365540539', '_blank');
-                        }}
-                      >
-                        Hubungi Kami
-                      </Button>
-                    </div>
+                      Detail
+                    </Button>
+                    <a
+                      href="https://wa.me/62895365540539"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-blue-900 text-sm font-medium text-white transition-colors hover:bg-blue-800"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      Hubungi
+                    </a>
                   </div>
                 </div>
-              </Card>
+              </article>
             ))
           )}
         </div>
 
-        {/* PAGINATION */}
-        <div className="flex justify-between pt-4">
-          <Button
-            variant="outline"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Sebelumnya
-          </Button>
+        <Pager page={page} totalPages={totalPages} onChange={setPage} disabled={loading} />
 
-          <div className="text-gray-700">
-            Halaman {page} dari {totalPages}
-          </div>
-
-          <Button
-            variant="outline"
-            disabled={page === totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            Selanjutnya
-          </Button>
-        </div>
         {/* HUBUNGI CARD */}
-        <div className="mt-8">
-          <div className="bg-gradient-to-br from-blue-900 to-blue-600 text-white p-8 rounded-2xl flex flex-col items-center text-center gap-4 shadow-lg">
-            <h3 className="text-2xl font-semibold">
-              Ingin informasi lebih lengkap tentang layanan kami?
-            </h3>
-            <p className="text-base">
-              Hubungi kami untuk detail lebih lanjut.
-            </p>
+        <div className="relative mt-16 overflow-hidden rounded-3xl bg-gradient-to-br from-blue-900 via-blue-800 to-blue-600 px-6 py-12 text-center text-white shadow-xl sm:px-12">
+          <div
+            className="absolute inset-0 opacity-10"
+            style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "32px 32px" }}
+            aria-hidden="true"
+          />
+          <div className="relative mx-auto max-w-2xl">
+            <h3 className="text-2xl sm:text-3xl">Butuh layanan yang sesuai kebutuhan Anda?</h3>
+            <p className="mt-3 text-blue-100">Tim kami siap membantu konsultasi pelatihan, kalibrasi, dan integrasi sistem.</p>
             <a
               href="https://wa.me/62895365540539"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 bg-white text-blue-900 font-semibold rounded-lg hover:bg-gray-100 transition"
+              className="mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 font-semibold text-blue-900 shadow transition-colors hover:bg-blue-50"
             >
-              Hubungi Kami
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+              Hubungi via WhatsApp
             </a>
           </div>
         </div>
@@ -224,10 +188,10 @@ export function ServicesSection() {
           <DialogContent className="max-w-lg">
             {detailData && (
               <div className="space-y-4 text-gray-800">
-                <h2 className="text-xl font-bold text-center mb-3">
+                <h2 className="text-2xl text-blue-900">
                   {detailData.title}
                 </h2>
-                <p className="text-sm leading-relaxed">{detailData.description}</p>
+                <div className="prose prose-sm max-w-none text-gray-700" dangerouslySetInnerHTML={{ __html: detailData.description || "" }} />
                 <div className="space-y-2 text-sm">
                   <div><strong>Kategori:</strong> {detailData.category}</div>
                   {/* <div><strong>Penulis:</strong> {detailData.author}</div>

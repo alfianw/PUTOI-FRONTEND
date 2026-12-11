@@ -29,7 +29,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '../components/ui/select';
-import { Users, BookOpen, Newspaper, Trash2, Edit, Plus, ArrowLeft, Eye } from 'lucide-react';
+import { Users, BookOpen, Newspaper, Trash2, Edit, Plus, ArrowLeft, Eye, CheckCircle2, XCircle } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { RichTextEditor } from "@mantine/tiptap";
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -1272,13 +1272,14 @@ export default function SuperAdminDashboard() {
 
             {toast && (
                 <div
-                    className={`fixed top-5 right-5 min-w-[250px] px-4 py-3 rounded-lg shadow-lg border flex items-center gap-3 transition-all bg-white`}
+                    role="status"
+                    className="fixed top-5 right-5 flex min-w-[250px] items-center gap-3 rounded-lg border bg-white px-4 py-3 shadow-lg"
                     style={{ zIndex: 9999 }}
                 >
                     {toast.type === "success" ? (
-                        <span className="text-green-600 text-xl">✔️</span>
+                        <CheckCircle2 className="h-5 w-5 text-green-600" aria-hidden="true" />
                     ) : (
-                        <span className="text-red-600 text-xl">❌</span>
+                        <XCircle className="h-5 w-5 text-red-600" aria-hidden="true" />
                     )}
 
                     <span className="text-gray-800 font-medium">{toast.message}</span>
@@ -1293,53 +1294,39 @@ export default function SuperAdminDashboard() {
             />
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="mb-8">
-                    <Button
-                        variant="outline"
-                        className="mb-4"
-                        onClick={() => window.location.href = '#/'}
-                    >
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Kembali ke Beranda
-                    </Button>
-                    <h1 className="text-3xl text-gray-900">SuperAdmin Dashboard</h1>
-                    <p className="text-gray-600 mt-2">Kelola semua fitur PUTOI-TIK</p>
+                <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <a href="#/" className="mb-3 inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-blue-900">
+                            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                            Kembali ke beranda
+                        </a>
+                        <h1 className="text-3xl text-gray-900">Dashboard Superadmin</h1>
+                        <p className="mt-1 text-gray-600">Kelola pengguna, pelatihan, berita, dan jasa PUTOI-TIK</p>
+                    </div>
                 </div>
 
                 {/* Stats Cards */}
-                <div className="grid sm:grid-cols-3 gap-6 mb-8">
-                    <Card className="p-6">
-                        <div className="flex items-center justify-between">
+                <div className="mb-8 grid gap-4 sm:grid-cols-3 sm:gap-6">
+                    {[
+                        { label: "Total Pengguna", value: totalUsers, Icon: Users, tone: "bg-purple-50 text-purple-600" },
+                        { label: "Total Pelatihan", value: trainingTotalData, Icon: BookOpen, tone: "bg-blue-50 text-blue-600" },
+                        { label: "Total Berita", value: newsTotalData, Icon: Newspaper, tone: "bg-green-50 text-green-600" },
+                    ].map(({ label, value, Icon, tone }) => (
+                        <Card key={label} className="flex-row items-center gap-4 p-6">
+                            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+                                <Icon className="h-6 w-6" aria-hidden="true" />
+                            </span>
                             <div>
-                                <p className="text-sm text-gray-600">Total Pengguna</p>
-                                <p className="text-3xl text-gray-900 mt-2">{totalUsers}</p>
+                                <p className="text-sm text-gray-600">{label}</p>
+                                <p className="text-2xl font-semibold text-gray-900">{value}</p>
                             </div>
-                            <Users className="w-12 h-12 text-purple-600" />
-                        </div>
-                    </Card>
-                    <Card className="p-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-gray-600">Total Pelatihan</p>
-                                <p className="text-3xl text-gray-900 mt-2">{trainingTotalData}</p>
-                            </div>
-                            <BookOpen className="w-12 h-12 text-blue-600" />
-                        </div>
-                    </Card>
-                    <Card className="p-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-gray-600">Total Berita</p>
-                                <p className="text-3xl text-gray-900 mt-2">{newsTotalData}</p>
-                            </div>
-                            <Newspaper className="w-12 h-12 text-green-600" />
-                        </div>
-                    </Card>
+                        </Card>
+                    ))}
                 </div>
 
                 {/* Tabs */}
                 <Tabs defaultValue="users" className="space-y-4">
-                    <TabsList>
+                    <TabsList className="h-auto w-full justify-start overflow-x-auto sm:w-auto">
                         <TabsTrigger value="users">Pengguna</TabsTrigger>
                         <TabsTrigger value="courses">Pelatihan</TabsTrigger>
                         <TabsTrigger value="news">Berita</TabsTrigger>
@@ -1350,7 +1337,7 @@ export default function SuperAdminDashboard() {
                     {/* Users Tab */}
                     <TabsContent value="users">
                         <Card className="p-6">
-                            <div className="flex items-center justify-between mb-6">
+                            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <h2 className="text-xl text-gray-900">Kelola Pengguna</h2>
                                 {/* Filter Nama */}
                                 <input
@@ -1451,7 +1438,7 @@ export default function SuperAdminDashboard() {
                                         setUserLimit(Number(e.target.value));
                                         setUserPage(1); // reset ke page 1 kalau ganti limit
                                     }}
-                                    className="border rounded px-2 py-1"
+                                    className="h-10 rounded-lg border border-gray-200 bg-white px-2 text-sm focus:border-blue-900 focus:outline-none"
                                 >
                                     <option value={10}>10</option>
                                     <option value={50}>50</option>
@@ -1672,10 +1659,10 @@ export default function SuperAdminDashboard() {
                         <Card className="p-6">
 
                             {/* HEADER + FILTER */}
-                            <div className="flex items-center justify-between mb-6">
+                            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <h2 className="text-xl text-gray-900">Kelola Pelatihan</h2>
 
-                                <div className="flex items-center gap-3 ml-auto">
+                                <div className="flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center">
                                     <input
                                         type="text"
                                         placeholder="Filter berdasarkan judul..."
@@ -1684,7 +1671,7 @@ export default function SuperAdminDashboard() {
                                             setFilterTrainingTitle(e.target.value);
                                             setTrainingPage(1);
                                         }}
-                                        className="border rounded px-3 py-2 text-sm w-60"
+                                        className="h-10 w-full sm:w-64 rounded-lg border border-gray-200 bg-white px-3 text-sm placeholder:text-gray-400 focus:border-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-900/15"
                                     />
 
                                     <Button onClick={() => setShowAddTrainingModal(true)}>
@@ -1809,7 +1796,7 @@ export default function SuperAdminDashboard() {
                                         setTrainingLimit(Number(e.target.value));
                                         setTrainingPage(1);
                                     }}
-                                    className="border rounded px-2 py-1"
+                                    className="h-10 rounded-lg border border-gray-200 bg-white px-2 text-sm focus:border-blue-900 focus:outline-none"
                                 >
                                     <option value={10}>10</option>
                                     <option value={50}>50</option>
@@ -2536,11 +2523,11 @@ export default function SuperAdminDashboard() {
                         <Card className="p-6">
 
                             {/* Header + filter */}
-                            <div className="flex items-center justify-between mb-6">
+                            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
                                 <h2 className="text-xl text-gray-900">Kelola Berita</h2>
 
-                                <div className="flex items-center gap-3 ml-auto">
+                                <div className="flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center">
                                     <input
                                         type="text"
                                         placeholder="Filter berdasarkan judul..."
@@ -2549,7 +2536,7 @@ export default function SuperAdminDashboard() {
                                             setFilterNewsTitle(e.target.value);
                                             setNewsPage(1);
                                         }}
-                                        className="border rounded px-3 py-2 text-sm w-60"
+                                        className="h-10 w-full sm:w-64 rounded-lg border border-gray-200 bg-white px-3 text-sm placeholder:text-gray-400 focus:border-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-900/15"
                                     />
 
                                     <Button onClick={() => setShowAddNewsModal(true)}>
@@ -2635,7 +2622,7 @@ export default function SuperAdminDashboard() {
                                         setNewsLimit(Number(e.target.value));
                                         setNewsPage(1);
                                     }}
-                                    className="border rounded px-2 py-1"
+                                    className="h-10 rounded-lg border border-gray-200 bg-white px-2 text-sm focus:border-blue-900 focus:outline-none"
                                 >
                                     <option value={10}>10</option>
                                     <option value={50}>50</option>
@@ -2887,16 +2874,16 @@ export default function SuperAdminDashboard() {
                     <TabsContent value="Jasa">
                         <Card className="p-6">
 
-                            <div className="flex items-center justify-between mb-6">
+                            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <h2 className="text-xl text-gray-900">Kelola Jasa</h2>
 
-                                <div className="flex items-center gap-3 ml-auto">
+                                <div className="flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center">
                                     <input
                                         type="text"
                                         placeholder="Filter berdasarkan judul..."
                                         value={filterProductTitle}
                                         onChange={(e) => { setFilterProductTitle(e.target.value); setProductPage(1); }}
-                                        className="border rounded px-3 py-2 text-sm w-60"
+                                        className="h-10 w-full sm:w-64 rounded-lg border border-gray-200 bg-white px-3 text-sm placeholder:text-gray-400 focus:border-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-900/15"
                                     />
 
                                     <Button onClick={() => setShowAddProductModal(true)}>
@@ -2958,7 +2945,7 @@ export default function SuperAdminDashboard() {
                                 <select
                                     value={productLimit}
                                     onChange={(e) => { setProductLimit(Number(e.target.value)); setProductPage(1); }}
-                                    className="border rounded px-2 py-1"
+                                    className="h-10 rounded-lg border border-gray-200 bg-white px-2 text-sm focus:border-blue-900 focus:outline-none"
                                 >
                                     <option value={10}>10</option>
                                     <option value={50}>50</option>
@@ -3113,11 +3100,11 @@ export default function SuperAdminDashboard() {
                         <Card className="p-6">
 
                             {/* Header + Filter */}
-                            <div className="flex items-center justify-between mb-6">
+                            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
                                 <h2 className="text-xl text-gray-900">Peserta Pelatihan</h2>
 
-                                <div className="flex items-center gap-3 ml-auto">
+                                <div className="flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center">
                                     <input
                                         type="text"
                                         placeholder="Filter bedasarkan pelatihan..."
@@ -3126,7 +3113,7 @@ export default function SuperAdminDashboard() {
                                             setFilterTPName(e.target.value);
                                             setTpPage(1);
                                         }}
-                                        className="border rounded px-3 py-2 text-sm w-60"
+                                        className="h-10 w-full sm:w-64 rounded-lg border border-gray-200 bg-white px-3 text-sm placeholder:text-gray-400 focus:border-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-900/15"
                                     />
                                 </div>
                             </div>
@@ -3191,7 +3178,7 @@ export default function SuperAdminDashboard() {
                                         setTpLimit(Number(e.target.value));
                                         setTpPage(1);
                                     }}
-                                    className="border rounded px-2 py-1"
+                                    className="h-10 rounded-lg border border-gray-200 bg-white px-2 text-sm focus:border-blue-900 focus:outline-none"
                                 >
                                     <option value={10}>10</option>
                                     <option value={50}>50</option>

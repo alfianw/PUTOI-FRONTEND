@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "./ui/button";
-import { Menu, X, Search, User, UserPlus, LogOut, LayoutDashboard } from "lucide-react";
-import { Input } from "./ui/input";
+import { Menu, X, User, UserPlus, LogOut, LayoutDashboard } from "lucide-react";
 import { useAuth } from "../utils/auth-context";
 import { AuthModal } from "./AuthModal";
 import { ProfileModal } from "./ProfileModal";
@@ -23,7 +22,6 @@ export function Navbar() {
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [profileUserEmail, setProfileUserEmail] = useState<string | null>(null);
-  const [mobileSearch, setMobileSearch] = useState("");
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -59,7 +57,7 @@ export function Navbar() {
   const canAccessProfile = user?.role === 'superadmin' || user?.role === 'student';
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+    <nav className="sticky top-0 z-50 border-b border-gray-200/80 bg-white/90 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -67,14 +65,14 @@ export function Navbar() {
             <img src={logo} alt="PNJ Logo" className="h-10 w-auto" /></div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#/" className="text-gray-700 hover:text-blue-900 transition-colors" onClick={e => { e.preventDefault(); goToSection('home'); }}>Beranda</a>
-            <a href="#courses" className="text-gray-700 hover:text-blue-900 transition-colors" onClick={e => { e.preventDefault(); goToSection('courses'); }}>Pelatihan</a>
-            <a href="#services" className="text-gray-700 hover:text-blue-900 transition-colors" onClick={e => { e.preventDefault(); goToSection('services'); }}>Jasa</a>
-            <a href="#gallery" className="text-gray-700 hover:text-blue-900 transition-colors" onClick={e => { e.preventDefault(); goToSection('gallery'); }}>Galeri</a>
-            <a href="#news" className="text-gray-700 hover:text-blue-900 transition-colors" onClick={e => { e.preventDefault(); goToSection('news'); }}>Berita</a>
-            <a href="#/putoi" className="text-gray-700 hover:text-blue-900 transition-colors">PUTOI-TIK</a>
-            {/* <a href="#/amdk" className="text-gray-700 hover:text-blue-900 transition-colors">AMDK</a> */}
+          <div className="hidden md:flex items-center gap-1">
+            <a href="#/" className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-blue-900" onClick={e => { e.preventDefault(); goToSection('home'); }}>Beranda</a>
+            <a href="#courses" className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-blue-900" onClick={e => { e.preventDefault(); goToSection('courses'); }}>Pelatihan</a>
+            <a href="#services" className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-blue-900" onClick={e => { e.preventDefault(); goToSection('services'); }}>Jasa</a>
+            <a href="#gallery" className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-blue-900" onClick={e => { e.preventDefault(); goToSection('gallery'); }}>Galeri</a>
+            <a href="#news" className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-blue-900" onClick={e => { e.preventDefault(); goToSection('news'); }}>Berita</a>
+            <a href="#/putoi" className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-blue-900">PUTOI-TIK</a>
+            {/* <a href="#/amdk" className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-blue-900">AMDK</a> */}
           </div>
 
           {/* Desktop Actions */}
@@ -142,7 +140,9 @@ export function Navbar() {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+            className="md:hidden flex h-11 w-11 items-center justify-center rounded-lg hover:bg-gray-100"
+            aria-label={isMenuOpen ? "Tutup menu" : "Buka menu"}
+            aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -151,16 +151,7 @@ export function Navbar() {
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 space-y-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <Input
-                placeholder="Cari kursus..."
-                className="pl-10"
-                value={mobileSearch}
-                onChange={(e) => setMobileSearch(e.target.value)}
-              />
-            </div>
+          <div className="md:hidden border-t py-4 space-y-1">
             <a
               href="#/"
               className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
@@ -170,6 +161,15 @@ export function Navbar() {
                 goToSection('home');
               }}
             >Beranda</a>
+            <a
+              href="#courses"
+              className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+              onClick={e => {
+                e.preventDefault();
+                setIsMenuOpen(false);
+                goToSection('courses');
+              }}
+            >Pelatihan</a>
             <a
               href="#services"
               className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
@@ -197,8 +197,8 @@ export function Navbar() {
                 goToSection('gallery');
               }}
             >Galeri</a>
-            <div className="flex items-center gap-2 px-4 py-2">
-              <a onClick={() => setIsMenuOpen(false)} href="#/putoi" className="text-gray-700 hover:bg-gray-100 rounded-lg">PUTOI-TIK</a>
+            <div>
+              <a onClick={() => setIsMenuOpen(false)} href="#/putoi" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">PUTOI-TIK</a>
               {/* <a onClick={() => setIsMenuOpen(false)} href="#/amdk" className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700 hover:bg-gray-200">AMDK</a> */}
             </div>
             <div className="flex flex-col gap-2 pt-4 border-t">
@@ -228,7 +228,7 @@ export function Navbar() {
                     <User className="w-4 h-4" />
                     Masuk
                   </Button>
-                  <Button variant="outline" className="w-full gap-2 cursor-pointer" onClick={() => openAuthModal('signup')}>
+                  <Button className="w-full gap-2 cursor-pointer bg-gradient-to-r from-blue-900 to-blue-600" onClick={() => openAuthModal('signup')}>
                     <UserPlus className="w-4 h-4" />
                     Daftar
                   </Button>

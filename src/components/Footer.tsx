@@ -1,72 +1,101 @@
-import { Mail, Phone, MapPin, Globe, Instagram } from "lucide-react";
+import { Mail, Phone, MapPin, Globe, Instagram, ArrowUpRight } from "lucide-react";
 import logo from "../assets/logo-putoi-footer.png";
 
+const nav = [
+  { label: "Beranda", href: "#/" },
+  { label: "Pelatihan", href: "#/", id: "courses" },
+  { label: "Jasa", href: "#/", id: "services" },
+  { label: "Galeri", href: "#/", id: "gallery" },
+  { label: "Berita", href: "#/", id: "news" },
+  { label: "PUTOI-TIK", href: "#/putoi" },
+];
+
+const related = [
+  { label: "Politeknik Negeri Jakarta", href: "https://www.pnj.ac.id" },
+  { label: "Teknik Elektro PNJ", href: "https://elektro.pnj.ac.id" },
+];
+
+const contacts = [
+  { Icon: MapPin, text: "Jl. Prof. Dr. G.A. Siwabessy, Kampus Baru UI, Depok 16425" },
+  { Icon: Phone, text: "(021) 7270036", href: "tel:+62217270036" },
+  { Icon: Mail, text: "putoi@pnj.ac.id", href: "mailto:putoi@pnj.ac.id" },
+  { Icon: Globe, text: "putoi.pnj.ac.id", href: "https://putoi.pnj.ac.id" },
+];
+
 export function Footer() {
+  const go = (id?: string) => {
+    if (!id) return;
+    // tunggu halaman beranda ter-render bila berasal dari halaman lain
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 120);
+  };
+
   return (
     <footer className="bg-gray-900 text-gray-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-12 mb-8">
-          {/* Brand */}
-          <div>
-            <div className="flex gap-4 mb-4">
-              <img src={logo} alt="PNJ Logo" className="h-10 w-auto" />
-            </div>
-            <p className="text-gray-400 mb-4">
-              Pusat Unggulan Teknologi Otomasi Industri berbasis Teknologi Informasi dan Komunikasi milik Jurusan Teknik Elektro – Politeknik Negeri Jakarta.
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <img src={logo} alt="PUTOI-TIK" className="h-10 w-auto" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-gray-400">
+              Pusat Unggulan Teknologi Otomasi Industri berbasis Teknologi Informasi dan Komunikasi milik
+              Jurusan Teknik Elektro, Politeknik Negeri Jakarta.
             </p>
-            <div className="flex gap-3">
-              <a
-                target="_blank"
-                href="https://www.instagram.com/elektropnj/"
-                className="w-10 h-10 bg-gray-800 hover:bg-blue-900 rounded-lg flex items-center justify-center transition-colors"
-              >
-                <Instagram className="w-5 h-5" />
-              </a>
-            </div>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://www.instagram.com/elektropnj/"
+              aria-label="Instagram Teknik Elektro PNJ"
+              className="mt-6 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gray-800 transition-colors hover:bg-blue-900"
+            >
+              <Instagram className="h-5 w-5" />
+            </a>
           </div>
 
-          {/* Link Terkait (center) */}
-          <div className="flex flex-col md:items-start">
-            <h3 className="text-white text-lg mb-4">Link Terkait</h3>
-            <ul className="space-y-3">
-              <li>
-                <a href="https://www.pnj.ac.id" target="_blank" rel="noopener noreferrer" className="hover:underline text-gray-300">Politeknik Negeri Jakarta</a>
-              </li>
-              <li>
-                <a href="https://elektro.pnj.ac.id" target="_blank" rel="noopener noreferrer" className="hover:underline text-gray-300">Teknik Elektro</a>
-              </li>
+          <div className="lg:col-span-2">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Navigasi</h3>
+            <ul className="mt-5 space-y-3 text-sm">
+              {nav.map((n) => (
+                <li key={n.label}>
+                  <a href={n.href} onClick={() => go(n.id)} className="transition-colors hover:text-white">
+                    {n.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Contact */}
-          <div>
-            <h3 className="text-white text-lg mb-4">Kontak Kami</h3>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 mt-1 flex-shrink-0" />
-                <span>Jl. Prof. Dr. G.A. Siwabessy, Kampus Baru UI, Depok 16425</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone className="w-5 h-5 flex-shrink-0" />
-                <span>(021) 7270036</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail className="w-5 h-5 flex-shrink-0" />
-                <span>putoi@pnj.ac.id</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Globe className="w-5 h-5 flex-shrink-0" />
-                <span>putoi.pnj.ac.id</span>
-              </li>
+          <div className="lg:col-span-2">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Tautan</h3>
+            <ul className="mt-5 space-y-3 text-sm">
+              {related.map((r) => (
+                <li key={r.href}>
+                  <a href={r.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition-colors hover:text-white">
+                    {r.label}
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-4">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Kontak</h3>
+            <ul className="mt-5 space-y-4 text-sm">
+              {contacts.map(({ Icon, text, href }) => (
+                <li key={text} className="flex items-start gap-3">
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
+                  {href ? (
+                    <a href={href} className="transition-colors hover:text-white">{text}</a>
+                  ) : (
+                    <span>{text}</span>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
-        {/* Bottom */}
-        <div className="border-t border-gray-800 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-gray-400 text-sm">
-            © 2025 PUTOI-TIK - Politeknik Negeri Jakarta. All rights reserved.
-          </p>
+        <div className="mt-12 border-t border-gray-800 pt-8 text-sm text-gray-500">
+          © {new Date().getFullYear()} PUTOI-TIK, Politeknik Negeri Jakarta. Hak cipta dilindungi.
         </div>
       </div>
     </footer>
